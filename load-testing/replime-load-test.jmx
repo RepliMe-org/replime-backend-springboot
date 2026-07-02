@@ -2,7 +2,7 @@
 <jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
   <hashTree>
     <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="Replime Backend - Load &amp; Capacity Test" enabled="true">
-      <stringProp name="TestPlan.comments">Production-like capacity test for replime-backend-springboot. Covers: public browsing (unauth), auth (signup/login), admin flow, influencer chatbot management flow. Run with -J properties to control load: PUBLIC_THREADS, AUTH_THREADS, ADMIN_THREADS, INFLUENCER_THREADS, RAMPUP, DURATION, HOST, PORT, PROTOCOL. See README-load-testing.md.</stringProp>
+      <stringProp name="TestPlan.comments">Production-like capacity test for replime-backend-springboot. Keeps one load test for each main flow: public browsing, normal user login, admin flow, and influencer flow. Run with -J properties to control load: PUBLIC_THREADS, AUTH_THREADS, ADMIN_THREADS, INFLUENCER_THREADS, RAMPUP, DURATION, HOST, PORT, PROTOCOL. See README-load-testing.md.</stringProp>
       <boolProp name="TestPlan.functional_mode">false</boolProp>
       <boolProp name="TestPlan.tearDown_on_shutdown">true</boolProp>
       <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="User Defined Variables" enabled="true">
@@ -86,7 +86,7 @@
         <stringProp name="filename"></stringProp>
       </ResultCollector>
       <hashTree/>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="1 - Public Browsing" enabled="false">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="1 - Public Browsing" enabled="true">
         <stringProp name="ThreadGroup.num_threads">${__P(PUBLIC_THREADS,50)}</stringProp>
         <stringProp name="ThreadGroup.ramp_time">${__P(RAMPUP,60)}</stringProp>
         <stringProp name="ThreadGroup.duration">${__P(DURATION,600)}</stringProp>
@@ -193,7 +193,7 @@
         </DurationAssertion>
         <hashTree/>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="2 - Auth + Logged-in Users" enabled="false">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="2 - Normal User Login" enabled="true">
         <stringProp name="ThreadGroup.num_threads">${__P(AUTH_THREADS,30)}</stringProp>
         <stringProp name="ThreadGroup.ramp_time">${__P(RAMPUP,60)}</stringProp>
         <stringProp name="ThreadGroup.duration">${__P(DURATION,600)}</stringProp>
@@ -257,7 +257,7 @@
           <hashTree/>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="3 - Admin Flow (low volume)" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="3 - Admin Flow" enabled="true">
         <stringProp name="ThreadGroup.num_threads">${__P(ADMIN_THREADS,3)}</stringProp>
         <stringProp name="ThreadGroup.ramp_time">${__P(RAMPUP,60)}</stringProp>
         <stringProp name="ThreadGroup.duration">${__P(DURATION,600)}</stringProp>
@@ -308,43 +308,6 @@
             <stringProp name="JSONPostProcessor.defaultValues">TOKEN_NOT_FOUND</stringProp>
           </JSONPostProcessor>
           <hashTree/>
-          <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="View Results Tree" enabled="true">
-            <boolProp name="ResultCollector.error_logging">false</boolProp>
-            <objProp>
-              <name>saveConfig</name>
-              <value class="SampleSaveConfiguration">
-                <time>true</time>
-                <latency>true</latency>
-                <timestamp>true</timestamp>
-                <success>true</success>
-                <label>true</label>
-                <code>true</code>
-                <message>true</message>
-                <threadName>true</threadName>
-                <dataType>true</dataType>
-                <encoding>false</encoding>
-                <assertions>true</assertions>
-                <subresults>true</subresults>
-                <responseData>false</responseData>
-                <samplerData>false</samplerData>
-                <xml>false</xml>
-                <fieldNames>true</fieldNames>
-                <responseHeaders>false</responseHeaders>
-                <requestHeaders>false</requestHeaders>
-                <responseDataOnError>false</responseDataOnError>
-                <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
-                <assertionsResultsToSave>0</assertionsResultsToSave>
-                <bytes>true</bytes>
-                <sentBytes>true</sentBytes>
-                <url>true</url>
-                <threadCounts>true</threadCounts>
-                <idleTime>true</idleTime>
-                <connectTime>true</connectTime>
-              </value>
-            </objProp>
-            <stringProp name="filename"></stringProp>
-          </ResultCollector>
-          <hashTree/>
         </hashTree>
         <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Auth Header" enabled="true">
           <collectionProp name="HeaderManager.headers">
@@ -366,45 +329,8 @@
           </elementProp>
         </HTTPSamplerProxy>
         <hashTree/>
-        <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="View Results Tree" enabled="true">
-          <boolProp name="ResultCollector.error_logging">false</boolProp>
-          <objProp>
-            <name>saveConfig</name>
-            <value class="SampleSaveConfiguration">
-              <time>true</time>
-              <latency>true</latency>
-              <timestamp>true</timestamp>
-              <success>true</success>
-              <label>true</label>
-              <code>true</code>
-              <message>true</message>
-              <threadName>true</threadName>
-              <dataType>true</dataType>
-              <encoding>false</encoding>
-              <assertions>true</assertions>
-              <subresults>true</subresults>
-              <responseData>false</responseData>
-              <samplerData>false</samplerData>
-              <xml>false</xml>
-              <fieldNames>true</fieldNames>
-              <responseHeaders>false</responseHeaders>
-              <requestHeaders>false</requestHeaders>
-              <responseDataOnError>false</responseDataOnError>
-              <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
-              <assertionsResultsToSave>0</assertionsResultsToSave>
-              <bytes>true</bytes>
-              <sentBytes>true</sentBytes>
-              <url>true</url>
-              <threadCounts>true</threadCounts>
-              <idleTime>true</idleTime>
-              <connectTime>true</connectTime>
-            </value>
-          </objProp>
-          <stringProp name="filename"></stringProp>
-        </ResultCollector>
-        <hashTree/>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="4 - Influencer Chatbot Flow (DISABLED - see README before enabling)" enabled="false">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="4 - Influencer Flow" enabled="true">
         <stringProp name="ThreadGroup.num_threads">${__P(INFLUENCER_THREADS,10)}</stringProp>
         <stringProp name="ThreadGroup.ramp_time">${__P(RAMPUP,60)}</stringProp>
         <stringProp name="ThreadGroup.duration">${__P(DURATION,600)}</stringProp>
