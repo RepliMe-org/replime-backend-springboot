@@ -19,6 +19,8 @@ public interface ChatSessionRepo extends JpaRepository<ChatSession, Long> {
 
     List<ChatSession> findByChatbotId(UUID chatbotId);
 
+    List<ChatSession> findByUserId(Long userId);
+
     @Query("""
     SELECT s
     FROM ChatSession s

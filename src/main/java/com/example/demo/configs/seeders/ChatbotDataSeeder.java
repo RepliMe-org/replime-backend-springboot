@@ -8,7 +8,9 @@ import com.example.demo.repos.MessageClassRepo;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Component
 @Order(1) // ensures this seeder runs first, if there are order dependencies
@@ -24,44 +26,85 @@ public class ChatbotDataSeeder implements Seeder {
 
     @Override
     public void seed() {
-        if (categoryRepo.count() == 0) {
-            ChatbotCategory gaming = ChatbotCategory.builder().name("Gaming").build();
-            ChatbotCategory tech = ChatbotCategory.builder().name("Technology").build();
-            ChatbotCategory education = ChatbotCategory.builder().name("Education").build();
-            ChatbotCategory lifestyle = ChatbotCategory.builder().name("Lifestyle").build();
+        Map<String, List<String>> taxonomy = new LinkedHashMap<>();
+        taxonomy.put("Education", List.of(
+                "Concept Explanation",
+                "Mindset Shift",
+                "Practical Advice",
+                "Emotional Support",
+                "Self-Reflection",
+                "Daily Habits"
+        ));
+        taxonomy.put("Software Engineering", List.of(
+                "Coding Interview",
+                "System Design",
+                "Algorithms",
+                "Behavioral Questions",
+                "Problem Solving",
+                "Preparation Strategy"
+        ));
+        taxonomy.put("Technology", List.of(
+                "Tech News",
+                "Product Review",
+                "Tool Comparison",
+                "How To",
+                "Troubleshooting",
+                "Buying Advice"
+        ));
+        taxonomy.put("Religion", List.of(
+                "Religious Story",
+                "Faith Guidance",
+                "Quran Reflection",
+                "Moral Lesson",
+                "Reminder",
+                "Spiritual Advice"
+        ));
+        taxonomy.put("Lifestyle", List.of(
+                "Productivity",
+                "Minimalism",
+                "Habits",
+                "Routine Design",
+                "Self Improvement",
+                "Personal Reflection"
+        ));
 
-            categoryRepo.saveAll(List.of(gaming, tech, education, lifestyle));
+        Map<String, ChatbotCategory> categoriesByName = categoryRepo.findAll()
+                .stream()
+                .collect(java.util.stream.Collectors.toMap(
+                        ChatbotCategory::getName,
+                        category -> category,
+                        (existing, duplicate) -> existing
+                ));
 
-            if (messageClassRepo.count() == 0) {
-                MessageClass review = MessageClass.builder()
-                        .name("Review")
-                        .category(tech)
-                        .type(MessageClassType.SYSTEM)
-                        .build();
-
-                MessageClass tutorial = MessageClass.builder()
-                        .name("Tutorial")
-                        .category(education)
-                        .type(MessageClassType.SYSTEM)
-                        .build();
-
-                MessageClass gameplay = MessageClass.builder()
-                        .name("Gameplay")
-                        .category(gaming)
-                        .type(MessageClassType.SYSTEM)
-                        .build();
-
-                MessageClass vlog = MessageClass.builder()
-                        .name("Vlog")
-                        .category(lifestyle)
-                        .type(MessageClassType.SYSTEM)
-                        .build();
-
-                messageClassRepo.saveAll(List.of(review, tutorial, gameplay, vlog));
+        for (String categoryName : taxonomy.keySet()) {
+            ChatbotCategory category = categoriesByName.get(categoryName);
+            if (category == null) {
+                category = categoryRepo.save(ChatbotCategory.builder()
+                        .name(categoryName)
+                        .isDeleted(false)
+                        .build());
+                categoriesByName.put(categoryName, category);
+            } else if (category.isDeleted()) {
+                category.setDeleted(false);
+                categoryRepo.save(category);
             }
-
-            System.out.println("Seeded database with default Chatbot Categories and Message Classes.");
         }
+
+        for (Map.Entry<String, List<String>> entry : taxonomy.entrySet()) {
+            ChatbotCategory category = categoriesByName.get(entry.getKey());
+            for (String className : entry.getValue()) {
+                if (!messageClassRepo.existsByCategoryIdAndName(category.getId(), className)) {
+                    messageClassRepo.save(MessageClass.builder()
+                            .name(className)
+                            .category(category)
+                            .type(MessageClassType.SYSTEM)
+                            .isActive(true)
+                            .build());
+                }
+            }
+        }
+
+        System.out.println("Ensured final showcase taxonomy categories and message classes are seeded.");
     }
 }
 
