@@ -1,15 +1,9 @@
+ALTER TABLE influencer_verifications
+    ADD COLUMN IF NOT EXISTS avatar_url varchar(255);
+
 DO $$
 BEGIN
-    IF to_regclass('influencer_verifications') IS NOT NULL THEN
-        EXECUTE '
-            ALTER TABLE influencer_verifications
-                ADD COLUMN IF NOT EXISTS avatar_url varchar(255)
-        ';
-    END IF;
-
-    IF to_regclass('influencer_verifications') IS NOT NULL
-       AND to_regclass('chatbot') IS NOT NULL
-       AND EXISTS (
+    IF EXISTS (
         SELECT 1
         FROM information_schema.columns
         WHERE table_schema = current_schema()

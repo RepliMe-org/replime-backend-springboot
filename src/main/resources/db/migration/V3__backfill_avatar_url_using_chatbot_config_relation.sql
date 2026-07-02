@@ -1,18 +1,12 @@
+ALTER TABLE influencer_verifications
+    ADD COLUMN IF NOT EXISTS avatar_url varchar(255);
+
 DO $$
 DECLARE
     updated_count integer := 0;
     total_updated integer := 0;
 BEGIN
-    IF to_regclass('influencer_verifications') IS NOT NULL THEN
-        EXECUTE '
-            ALTER TABLE influencer_verifications
-                ADD COLUMN IF NOT EXISTS avatar_url varchar(255)
-        ';
-    END IF;
-
-    IF to_regclass('influencer_verifications') IS NOT NULL
-       AND to_regclass('chatbot') IS NOT NULL
-       AND EXISTS (
+    IF EXISTS (
         SELECT 1
         FROM information_schema.columns
         WHERE table_schema = current_schema()
@@ -63,7 +57,7 @@ BEGIN
             RAISE NOTICE 'Backfilled avatar_url through chatbot.config_id: % row(s)', updated_count;
         END IF;
 
-        RAISE NOTICE 'Total avatar_url rows backfilled into influencer_verifications: % row(s)', total_updated;
+        RAISE NOTICE 'Total avatar_url rows backfilled into influencer_verifications: %', total_updated;
     ELSE
         RAISE NOTICE 'chatbot_config.avatar_url does not exist; no avatar_url values to backfill';
     END IF;
