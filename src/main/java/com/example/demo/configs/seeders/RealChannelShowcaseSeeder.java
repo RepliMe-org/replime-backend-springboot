@@ -872,6 +872,646 @@ public class RealChannelShowcaseSeeder implements Seeder {
                         )
                 )
         );
+
+        seedSessionIfMissing(
+                analyst,
+                bots.get("hello_interview"),
+                new SessionSeedSpec(
+                        "Queue Diagram for Support Chat",
+                        base.plusDays(12),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "Give me a simple system plan with a mermaid diagram for a support chat app. I want to search later using system, diagram, queue, and cache.",
+                                        "System Design",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(12).plusMinutes(1),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                Here is a compact system plan that is easy to explain in an interview:
+
+                                                ```mermaid
+                                                flowchart LR
+                                                    U[User] --> API[API]
+                                                    API --> APP[Chat Service]
+                                                    APP --> CACHE[Cache]
+                                                    APP --> Q[Queue]
+                                                    Q --> WORKER[Worker]
+                                                    WORKER --> DB[Database]
+                                                ```
+
+                                                Why this works:
+                                                - the API keeps the request path simple
+                                                - the cache protects hot reads
+                                                - the queue absorbs spikes
+                                                - the worker handles slower background tasks
+
+                                                If you search this session later, the strongest words are system, diagram, queue, and cache.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(12).plusMinutes(2),
+                                        base.plusDays(12).plusMinutes(2),
+                                        List.of("design-chatgpt", "kafka-60s")
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                analyst,
+                bots.get("hello_interview"),
+                new SessionSeedSpec(
+                        "Cache Search and Ranking Notes",
+                        base.plusDays(13),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "I need a quick search plan for interview answers. Use easy words like search, ranking, cache, and scale.",
+                                        "Preparation Strategy",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(13).plusMinutes(1),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                A clean search answer can be framed in four steps:
+
+                                                1. define the search input and result ranking
+                                                2. add a cache for repeated popular queries
+                                                3. split write-heavy and read-heavy paths when scale grows
+                                                4. measure latency, ranking quality, and failure cases
+
+                                                Those four words search, ranking, cache, and scale are good anchors because they make the answer sound structured instead of random.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(13).plusMinutes(2),
+                                        base.plusDays(13).plusMinutes(2),
+                                        List.of("design-chatgpt")
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                analyst,
+                bots.get("hello_interview"),
+                new SessionSeedSpec(
+                        "Behavioral Story for Design Round",
+                        base.plusDays(14),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "Give me a simple behavioral story for a design round. I want to search by story, tradeoff, and teamwork.",
+                                        "Behavioral Questions",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(14).plusMinutes(1),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                A simple behavioral story is:
+
+                                                - the system was slow under load
+                                                - the team had two options with a clear tradeoff
+                                                - I proposed a smaller fix first, then a safer long-term design
+                                                - I explained the tradeoff clearly and aligned the teamwork around the rollout
+
+                                                If you want a searchable story, keep the words story, tradeoff, and teamwork in the answer because interview prep often depends on recall speed.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(14).plusMinutes(2),
+                                        base.plusDays(14).plusMinutes(2),
+                                        List.of("design-chatgpt")
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                analyst,
+                bots.get("hello_interview"),
+                new SessionSeedSpec(
+                        "Simple Queue Example",
+                        base.plusDays(15),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "Explain queue, retry, worker, and failure in a very simple way for interviews.",
+                                        "Problem Solving",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(15).plusMinutes(1),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                Think of it like this:
+
+                                                - the queue stores work when traffic jumps
+                                                - the worker pulls one job at a time
+                                                - retry handles temporary failure
+                                                - after repeated failure, you move the job aside for inspection
+
+                                                Those words queue, retry, worker, and failure are common interview words, so they are useful both for prep and for search.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(15).plusMinutes(2),
+                                        base.plusDays(15).plusMinutes(2),
+                                        List.of("kafka-60s")
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                analyst,
+                bots.get("yehia_radwan"),
+                new SessionSeedSpec(
+                        "Price Battery Camera Check",
+                        base.plusDays(16),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "I want a simple compare answer with common words like price, battery, camera, and value.",
+                                        "Buying Advice",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(16).plusMinutes(1),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                For a simple compare, start with price, then check battery, then camera, then final value.
+
+                                                - price tells you if the phone is even in the right range
+                                                - battery tells you about daily comfort
+                                                - camera tells you if the phone matches your style
+                                                - value tells you whether the full package is worth the money
+
+                                                If you search later, price, battery, camera, and value should find this fast.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(16).plusMinutes(2),
+                                        base.plusDays(16).plusMinutes(2),
+                                        List.of("huawei-return", "realme-review")
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                analyst,
+                bots.get("dupamicaffeine"),
+                new SessionSeedSpec(
+                        "Small Habit Reset Plan",
+                        base.plusDays(17),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "Give me a small habit plan with easy words like reset, habit, focus, and small.",
+                                        "Daily Habits",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(17).plusMinutes(1),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                A small habit reset can be very simple:
+
+                                                - reset the goal to one tiny action
+                                                - keep the habit visible
+                                                - protect your focus with one clear trigger
+                                                - stay small until the action feels natural again
+
+                                                The words reset, habit, focus, and small are strong search words because they match the heart of the plan.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(17).plusMinutes(2),
+                                        base.plusDays(17).plusMinutes(2),
+                                        List.of("big-impact", "quality-thoughts")
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                analyst,
+                bots.get("antidote"),
+                new SessionSeedSpec(
+                        "Summary Action Plan",
+                        base.plusDays(18),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "Make a very simple summary action plan. I want to search by summary, action, simple, and plan.",
+                                        "Practical Advice",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(18).plusMinutes(1),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                Use this summary action plan:
+
+                                                1. read the summary and pick one idea
+                                                2. turn that idea into one visible action
+                                                3. keep the action simple for one week
+                                                4. review whether the plan actually changed behavior
+
+                                                If you search later, summary, action, simple, and plan will bring this session back quickly.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(18).plusMinutes(2),
+                                        base.plusDays(18).plusMinutes(2),
+                                        List.of("millionaire-mind", "seven-habits")
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                analyst,
+                bots.get("nabil_alawadi"),
+                new SessionSeedSpec(
+                        "Patience Story and Trust",
+                        base.plusDays(19),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "Give me a simple answer I can search later with patience, story, trust, and heart.",
+                                        "Reminder",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(19).plusMinutes(1),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                A simple spiritual reminder is this:
+
+                                                - the story teaches patience when the path is long
+                                                - trust keeps the heart steady when the result is delayed
+                                                - patience is not silence only, it is patience with right action
+
+                                                The words patience, story, trust, and heart are good search words because they hold the main lesson clearly.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(19).plusMinutes(2),
+                                        base.plusDays(19).plusMinutes(2),
+                                        List.of("yusuf-story", "shuaib-story")
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                analyst,
+                bots.get("matt_davella"),
+                new SessionSeedSpec(
+                        "Simple Routine and Phone Focus",
+                        base.plusDays(20),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "I want a routine plan with common words like routine, phone, focus, and simple.",
+                                        "Routine Design",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(20).plusMinutes(1),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                A simple routine plan could be:
+
+                                                - start the morning without the phone for one block
+                                                - give your focus to one meaningful task first
+                                                - keep the routine simple enough that you can repeat it on busy days
+
+                                                Routine, phone, focus, and simple are the best words to search because they match the full point of the advice.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(20).plusMinutes(2),
+                                        base.plusDays(20).plusMinutes(2),
+                                        List.of("mile-30-days", "self-help-gurus")
+                                )
+                        )
+                )
+        );
+
+        LocalDateTime recent = LocalDateTime.now().minusMinutes(30);
+
+        seedSessionIfMissing(
+                analyst,
+                bots.get("hello_interview"),
+                new SessionSeedSpec(
+                        "Recent Analytics Input - Hello Interview",
+                        recent,
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "I need a fresh system design answer about cache, queue, and latency for analytics input.",
+                                        "System Design",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        recent.plusMinutes(1),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                A simple answer is:
+
+                                                - cache improves repeated reads
+                                                - queue absorbs burst traffic
+                                                - latency should be measured at every main step
+
+                                                These recent words cache, queue, and latency are good analytics input because they show a clear technical theme.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        recent.plusMinutes(2),
+                                        recent.plusMinutes(2),
+                                        List.of("design-chatgpt", "kafka-60s")
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                analyst,
+                bots.get("yehia_radwan"),
+                new SessionSeedSpec(
+                        "Recent Analytics Input - Technology",
+                        recent.plusMinutes(3),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "Give me a quick recent compare using price, battery, camera, and update.",
+                                        "Buying Advice",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        recent.plusMinutes(4),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                For a quick recent compare:
+
+                                                - price shows the real market position
+                                                - battery shows daily comfort
+                                                - camera shows content quality
+                                                - update support shows long-term value
+
+                                                These words price, battery, camera, and update are strong for analytics grouping.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        recent.plusMinutes(5),
+                                        recent.plusMinutes(5),
+                                        List.of("huawei-return", "realme-review")
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                analyst,
+                bots.get("dupamicaffeine"),
+                new SessionSeedSpec(
+                        "Recent Analytics Input - Mindset",
+                        recent.plusMinutes(6),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "I want a recent mindset answer with reset, focus, habit, and energy.",
+                                        "Self-Reflection",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        recent.plusMinutes(7),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                A recent mindset reset can be very practical:
+
+                                                - reset the story you tell yourself
+                                                - protect focus with one clear step
+                                                - keep the habit small
+                                                - manage energy before expecting intensity
+
+                                                Reset, focus, habit, and energy should make this easy to group in analytics.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        recent.plusMinutes(8),
+                                        recent.plusMinutes(8),
+                                        List.of("big-impact", "quality-thoughts")
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                analyst,
+                bots.get("antidote"),
+                new SessionSeedSpec(
+                        "Recent Analytics Input - Book Actions",
+                        recent.plusMinutes(9),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "Make a recent book summary answer with action, routine, plan, and progress.",
+                                        "Practical Advice",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        recent.plusMinutes(10),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                A useful book action pattern is:
+
+                                                - pick one action
+                                                - fit it into a routine
+                                                - keep the plan visible
+                                                - review progress after a few days
+
+                                                Action, routine, plan, and progress are simple words that should surface clearly in analytics.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        recent.plusMinutes(11),
+                                        recent.plusMinutes(11),
+                                        List.of("millionaire-mind", "seven-habits")
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                analyst,
+                bots.get("nabil_alawadi"),
+                new SessionSeedSpec(
+                        "Recent Analytics Input - Patience",
+                        recent.plusMinutes(12),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "Give me a recent reminder with patience, trust, prayer, and relief.",
+                                        "Faith Guidance",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        recent.plusMinutes(13),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                A recent reminder can be framed simply:
+
+                                                - patience keeps the heart steady
+                                                - trust gives meaning to delay
+                                                - prayer keeps connection alive
+                                                - relief may come after a long wait
+
+                                                Patience, trust, prayer, and relief are clean words for analytics themes.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        recent.plusMinutes(14),
+                                        recent.plusMinutes(14),
+                                        List.of("yusuf-story", "shuaib-story")
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                analyst,
+                bots.get("matt_davella"),
+                new SessionSeedSpec(
+                        "Recent Analytics Input - Lifestyle",
+                        recent.plusMinutes(15),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "I need a recent lifestyle answer using routine, phone, sleep, and focus.",
+                                        "Routine Design",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        recent.plusMinutes(16),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                A practical lifestyle answer is:
+
+                                                - keep the routine simple
+                                                - reduce phone noise before bed
+                                                - protect sleep as a foundation
+                                                - give your best focus to one important block
+
+                                                Routine, phone, sleep, and focus should become a nice new analytics cluster.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        recent.plusMinutes(17),
+                                        recent.plusMinutes(17),
+                                        List.of("mile-30-days", "self-help-gurus")
+                                )
+                        )
+                )
+        );
     }
 
     private void seedSessionIfMissing(User user, BotContext context, SessionSeedSpec spec) {
