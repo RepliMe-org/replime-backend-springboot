@@ -126,7 +126,6 @@ public class RealChannelShowcaseSeeder implements Seeder {
         seedAnalytics(bots.get("hello_interview"), helloInterviewReports());
         seedAnalytics(bots.get("dupamicaffeine"), dupamicaffeineReports());
         seedAnalytics(bots.get("yehia_radwan"), yehiaReports());
-        seedAnalytics(bots.get("antidote"), antidoteReports());
         seedAnalytics(bots.get("nabil_alawadi"), nabilReports());
         seedAnalytics(bots.get("matt_davella"), mattReports());
 
@@ -532,6 +531,771 @@ public class RealChannelShowcaseSeeder implements Seeder {
                                         base.plusDays(3).plusMinutes(3),
                                         base.plusDays(3).plusMinutes(3),
                                         List.of("millionaire-mind", "seven-habits")
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                analyst,
+                bots.get("antidote"),
+                new SessionSeedSpec(
+                        "Atomic Habits and Small Changes",
+                        base.plusDays(21),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "Explain Atomic Habits in a simple way. Why do very small actions matter so much?",
+                                        "Concept Explanation",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(21).plusMinutes(1),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                The core idea is that small actions repeat faster than big promises.
+
+                                                A tiny action matters because:
+                                                - it is easier to repeat
+                                                - repetition builds identity
+                                                - identity makes consistency feel more natural
+
+                                                Atomic Habits is less about one dramatic day and more about the direction created by daily behavior.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(21).plusMinutes(2),
+                                        base.plusDays(21).plusMinutes(2),
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "What daily habit should I start with if I want better discipline?",
+                                        "Daily Habits",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(21).plusMinutes(4),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                Start with a habit that is almost too small to refuse.
+
+                                                For example:
+                                                - read one page
+                                                - write one line
+                                                - walk for five minutes
+
+                                                The first goal is not impressive discipline. The first goal is becoming the kind of person who returns every day.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(21).plusMinutes(5),
+                                        base.plusDays(21).plusMinutes(5),
+                                        List.of()
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                analyst,
+                bots.get("antidote"),
+                new SessionSeedSpec(
+                        "Psychology of Money and Patience",
+                        base.plusDays(22),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "What mindset shift from The Psychology of Money helps most with saving and investing?",
+                                        "Mindset Shift",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(22).plusMinutes(1),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                One of the biggest shifts is understanding that good money decisions are often more about behavior than intelligence.
+
+                                                The practical mindset change is:
+                                                - stop chasing quick proof
+                                                - respect patience
+                                                - treat emotional control as part of wealth building
+
+                                                A calm investor often beats a clever but reactive one.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(22).plusMinutes(2),
+                                        base.plusDays(22).plusMinutes(2),
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "Give me practical advice for avoiding bad money decisions when I feel fear.",
+                                        "Practical Advice",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(22).plusMinutes(4),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                Before a fear-based decision, slow the process down.
+
+                                                Try this:
+                                                - write the decision clearly
+                                                - name the emotion behind it
+                                                - wait before acting
+                                                - ask whether the move still makes sense in one year
+
+                                                Practical advice becomes useful when it protects you from temporary emotion.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(22).plusMinutes(5),
+                                        base.plusDays(22).plusMinutes(5),
+                                        List.of()
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                analyst,
+                bots.get("antidote"),
+                new SessionSeedSpec(
+                        "Human Nature and Reading People",
+                        base.plusDays(23),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "From The Laws of Human Nature, how can I understand why people react emotionally?",
+                                        "Concept Explanation",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(23).plusMinutes(1),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                A useful explanation is that people often react from ego, fear, insecurity, or hidden pain before they react from logic.
+
+                                                Understanding human nature means noticing:
+                                                - what seems to trigger the reaction
+                                                - what need may sit underneath it
+                                                - what pattern keeps repeating
+
+                                                This helps you read behavior with more clarity and less personal confusion.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(23).plusMinutes(2),
+                                        base.plusDays(23).plusMinutes(2),
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "How can I do self reflection when I keep blaming other people?",
+                                        "Self-Reflection",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(23).plusMinutes(4),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                Start by asking questions that bring your own pattern into view:
+
+                                                - what exactly hurt me
+                                                - what story did I build around it
+                                                - what part of this reaction belongs to my own fear or ego
+
+                                                Self reflection is not taking all the blame. It is taking honest responsibility for your side of the pattern.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(23).plusMinutes(5),
+                                        base.plusDays(23).plusMinutes(5),
+                                        List.of()
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                analyst,
+                bots.get("antidote"),
+                new SessionSeedSpec(
+                        "Seven Habits and Priorities",
+                        base.plusDays(24),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "What practical advice from The 7 Habits helps me manage priorities better?",
+                                        "Practical Advice",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(24).plusMinutes(1),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                One of the most useful lessons is to act from importance, not just urgency.
+
+                                                Practical advice:
+                                                - decide your main priorities before the day becomes noisy
+                                                - protect time for meaningful work
+                                                - stop rewarding constant reaction
+
+                                                Better priorities usually come from clearer intention, not more pressure.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(24).plusMinutes(2),
+                                        base.plusDays(24).plusMinutes(2),
+                                        List.of("seven-habits")
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "Which daily habit from that book is easiest to start this week?",
+                                        "Daily Habits",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(24).plusMinutes(4),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                A very practical habit is to begin the day by naming the one important task that must move forward.
+
+                                                It works because:
+                                                - it reduces confusion
+                                                - it protects attention
+                                                - it trains your day around intention instead of reaction
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(24).plusMinutes(5),
+                                        base.plusDays(24).plusMinutes(5),
+                                        List.of("seven-habits")
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                analyst,
+                bots.get("antidote"),
+                new SessionSeedSpec(
+                        "The Intelligent Investor and Emotion",
+                        base.plusDays(25),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "What mindset shift from The Intelligent Investor helps with emotional investing?",
+                                        "Mindset Shift",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(25).plusMinutes(1),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                A key shift is seeing the market as something you respond to with discipline, not something that should control your mood.
+
+                                                The message is:
+                                                - price movement is not wisdom
+                                                - emotion is not strategy
+                                                - patience and margin of safety matter more than excitement
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(25).plusMinutes(2),
+                                        base.plusDays(25).plusMinutes(2),
+                                        List.of()
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                analyst,
+                bots.get("antidote"),
+                new SessionSeedSpec(
+                        "Subtle Art and Emotional Support",
+                        base.plusDays(26),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "I feel pulled by too many problems. Give me emotional support inspired by The Subtle Art of Not Giving a F*ck.",
+                                        "Emotional Support",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(26).plusMinutes(1),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                You do not need to care about everything to be a good person. You only need to care about what is truly worth your energy.
+
+                                                That means:
+                                                - some problems are noise
+                                                - some expectations are not yours to carry
+                                                - your peace matters when choosing what deserves attention
+
+                                                Emotional support becomes stronger when it gives you permission to release what is not meaningful.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(26).plusMinutes(2),
+                                        base.plusDays(26).plusMinutes(2),
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "How can I do self reflection on what deserves my energy?",
+                                        "Self-Reflection",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(26).plusMinutes(4),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                Ask yourself:
+
+                                                - does this matter in the long run
+                                                - is this connected to my values
+                                                - am I reacting from ego or from meaning
+
+                                                Self reflection helps you care with purpose instead of scattering your energy everywhere.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(26).plusMinutes(5),
+                                        base.plusDays(26).plusMinutes(5),
+                                        List.of()
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                analyst,
+                bots.get("antidote"),
+                new SessionSeedSpec(
+                        "Power of Habit and Bad Routines",
+                        base.plusDays(27),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "Explain the habit loop from The Power of Habit in a very simple way.",
+                                        "Concept Explanation",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(27).plusMinutes(1),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                The habit loop is:
+
+                                                - cue
+                                                - routine
+                                                - reward
+
+                                                A cue starts the pattern, the routine is the behavior, and the reward teaches your brain to remember it. If you want to change a habit, you usually work on the routine while understanding the cue and reward.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(27).plusMinutes(2),
+                                        base.plusDays(27).plusMinutes(2),
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "Give me practical advice for replacing one bad routine with a better one.",
+                                        "Practical Advice",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(27).plusMinutes(4),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                Keep the same cue if possible, then replace the routine with a healthier response.
+
+                                                For example:
+                                                - same cue: stress
+                                                - old routine: mindless scrolling
+                                                - new routine: five minutes of walking or writing
+
+                                                Change sticks faster when the replacement is simple and available in the moment.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(27).plusMinutes(5),
+                                        base.plusDays(27).plusMinutes(5),
+                                        List.of()
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                analyst,
+                bots.get("antidote"),
+                new SessionSeedSpec(
+                        "Mastery and Slow Progress",
+                        base.plusDays(28),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "How does MASTERY help when I feel slow and behind in my skill growth?",
+                                        "Mindset Shift",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(28).plusMinutes(1),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                Mastery reframes slow progress as part of the process, not proof that you are failing.
+
+                                                The shift is:
+                                                - stop craving fast validation
+                                                - respect apprenticeship
+                                                - stay close to deliberate practice
+
+                                                Long-term skill growth usually looks ordinary while it is happening.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(28).plusMinutes(2),
+                                        base.plusDays(28).plusMinutes(2),
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "What daily habit would support mastery better than motivation?",
+                                        "Daily Habits",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(28).plusMinutes(4),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                Build a daily habit around depth, not excitement.
+
+                                                For example:
+                                                - one focused practice block
+                                                - one short review of mistakes
+                                                - one note about what improved
+
+                                                That habit trains continuity, which matters more than bursts of motivation.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(28).plusMinutes(5),
+                                        base.plusDays(28).plusMinutes(5),
+                                        List.of()
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                analyst,
+                bots.get("antidote"),
+                new SessionSeedSpec(
+                        "Restart Your Life with Emotional Healing",
+                        base.plusDays(29),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "I feel stuck and self-sabotaging. Give me emotional support inspired by The Mountain Is You.",
+                                        "Emotional Support",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(29).plusMinutes(1),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                Feeling stuck does not mean you are broken. Sometimes it means part of you is scared of change, loss, or uncertainty.
+
+                                                Emotional healing often starts by saying:
+                                                - this pattern is hurting me
+                                                - I do not need to hate myself to change
+                                                - I can rebuild slowly and honestly
+
+                                                Support becomes useful when it lowers shame and opens a path forward.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(29).plusMinutes(2),
+                                        base.plusDays(29).plusMinutes(2),
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "What self reflection question should I ask when I keep ruining my own progress?",
+                                        "Self-Reflection",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(29).plusMinutes(4),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                Ask:
+
+                                                - what am I trying to protect myself from
+                                                - what belief makes growth feel unsafe
+                                                - what old identity am I afraid to lose
+
+                                                Self reflection on self-sabotage works best when it looks for fear beneath the behavior.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(29).plusMinutes(5),
+                                        base.plusDays(29).plusMinutes(5),
+                                        List.of()
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                analyst,
+                bots.get("antidote"),
+                new SessionSeedSpec(
+                        "Compound Effect and Future Results",
+                        base.plusDays(30),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "How does The Compound Effect explain why small choices shape the next five years?",
+                                        "Concept Explanation",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(30).plusMinutes(1),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                The main idea is that repeated small choices create large results because they stack quietly over time.
+
+                                                The reason this matters is:
+                                                - one choice feels small
+                                                - repeated choices become direction
+                                                - direction becomes a life pattern
+
+                                                The future is often shaped less by one event and more by what you repeat.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(30).plusMinutes(2),
+                                        base.plusDays(30).plusMinutes(2),
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "Give me a practical advice example of a small choice that changes a future result.",
+                                        "Practical Advice",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(30).plusMinutes(4),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                A simple example is reading ten pages a day.
+
+                                                The daily choice looks small, but over months it changes:
+                                                - what you know
+                                                - how you think
+                                                - what opportunities you can use well
+
+                                                Practical advice from this book is usually about respecting repetition more than intensity.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(30).plusMinutes(5),
+                                        base.plusDays(30).plusMinutes(5),
+                                        List.of()
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                analyst,
+                bots.get("antidote"),
+                new SessionSeedSpec(
+                        "Millionaire Mind and Wealth Beliefs",
+                        base.plusDays(31),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "Help me do self reflection on my money beliefs after watching Secrets of the Millionaire Mind.",
+                                        "Self-Reflection",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(31).plusMinutes(1),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                Start by noticing the beliefs you inherited or repeated without questioning them.
+
+                                                Ask:
+                                                - what did I learn to believe about money
+                                                - do I see wealth as responsibility or danger
+                                                - do I link success with guilt, fear, or freedom
+
+                                                Self reflection on money beliefs matters because financial behavior often follows emotional programming.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(31).plusMinutes(2),
+                                        base.plusDays(31).plusMinutes(2),
+                                        List.of("millionaire-mind")
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "What mindset shift would help me stop thinking like money is always running away?",
+                                        "Mindset Shift",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        base.plusDays(31).plusMinutes(4),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                Move from scarcity panic to stewardship.
+
+                                                That means:
+                                                - see money as something to manage wisely
+                                                - stop treating every decision like an emergency
+                                                - let consistency replace emotional swings
+
+                                                A healthier money mindset is calmer, clearer, and more responsible.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        base.plusDays(31).plusMinutes(5),
+                                        base.plusDays(31).plusMinutes(5),
+                                        List.of("millionaire-mind")
                                 )
                         )
                 )
@@ -1508,6 +2272,341 @@ public class RealChannelShowcaseSeeder implements Seeder {
                                         recent.plusMinutes(17),
                                         recent.plusMinutes(17),
                                         List.of("mile-30-days", "self-help-gurus")
+                                )
+                        )
+                )
+        );
+
+        LocalDateTime viewerRecent = LocalDateTime.now().minusMinutes(18);
+
+        seedSessionIfMissing(
+                viewer,
+                bots.get("antidote"),
+                new SessionSeedSpec(
+                        "Viewer Habit Basics",
+                        viewerRecent,
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "What is the simplest lesson from Atomic Habits if I want to stay consistent?",
+                                        "Concept Explanation",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        viewerRecent.plusMinutes(1),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                The simplest lesson is that consistency grows when the action is easy to repeat.
+
+                                                Start small, repeat often, and let the repeated behavior shape your identity over time.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        viewerRecent.plusMinutes(2),
+                                        viewerRecent.plusMinutes(2),
+                                        List.of()
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                viewer,
+                bots.get("antidote"),
+                new SessionSeedSpec(
+                        "Viewer Money Mindset",
+                        viewerRecent.plusMinutes(3),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "What mindset shift from The Psychology of Money helps with stress around saving?",
+                                        "Mindset Shift",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        viewerRecent.plusMinutes(4),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                A powerful shift is moving from panic to patience.
+
+                                                Saving works better when you stop using emotion as your main guide and start using calm repetition instead.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        viewerRecent.plusMinutes(5),
+                                        viewerRecent.plusMinutes(5),
+                                        List.of()
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                viewer,
+                bots.get("antidote"),
+                new SessionSeedSpec(
+                        "Viewer Human Nature Reflection",
+                        viewerRecent.plusMinutes(6),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "How can I reflect on my own ego when a conflict keeps repeating?",
+                                        "Self-Reflection",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        viewerRecent.plusMinutes(7),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                Ask what part of the conflict threatens your image, control, or expectation.
+
+                                                Reflection becomes useful when it helps you see your own pattern, not only the other person's mistake.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        viewerRecent.plusMinutes(8),
+                                        viewerRecent.plusMinutes(8),
+                                        List.of()
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                viewer,
+                bots.get("antidote"),
+                new SessionSeedSpec(
+                        "Viewer Daily Discipline",
+                        viewerRecent.plusMinutes(9),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "Give me one daily habit from these books that helps with focus and discipline.",
+                                        "Daily Habits",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        viewerRecent.plusMinutes(10),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                Start each day by naming one important action before distractions take over.
+
+                                                That small habit trains focus, direction, and discipline at the same time.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        viewerRecent.plusMinutes(11),
+                                        viewerRecent.plusMinutes(11),
+                                        List.of("seven-habits")
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                viewer,
+                bots.get("antidote"),
+                new SessionSeedSpec(
+                        "Viewer Gap - Parenting Tantrums",
+                        viewerRecent.plusMinutes(12),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "How do I deal with my child's tantrums without yelling and without feeling guilty after?",
+                                        "Practical Advice",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        viewerRecent.plusMinutes(13),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                The current book summaries help with mindset and behavior patterns, but they do not give a specific parenting framework.
+
+                                                A careful next step would be to look for parenting-specific guidance on co-regulation, boundaries, and age-appropriate responses.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        viewerRecent.plusMinutes(14),
+                                        viewerRecent.plusMinutes(14),
+                                        List.of()
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                viewer,
+                bots.get("antidote"),
+                new SessionSeedSpec(
+                        "Viewer Gap - Marriage Conflict",
+                        viewerRecent.plusMinutes(15),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "How can I repair trust in my marriage after repeated arguments about money and silence?",
+                                        "Emotional Support",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        viewerRecent.plusMinutes(16),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                The summaries touch mindset, money behavior, and communication principles, but they do not cover marriage repair in a specific, structured way.
+
+                                                This is the kind of question that would benefit from dedicated relationship content rather than a general self-improvement summary.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        viewerRecent.plusMinutes(17),
+                                        viewerRecent.plusMinutes(17),
+                                        List.of()
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                viewer,
+                bots.get("antidote"),
+                new SessionSeedSpec(
+                        "Viewer Gap - Career Switch Roadmap",
+                        viewerRecent.plusMinutes(18),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "How do I switch careers into data analysis with a six month roadmap and project plan?",
+                                        "Practical Advice",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        viewerRecent.plusMinutes(19),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                The ingested summaries support discipline and mastery, but they do not provide a specific career-switch roadmap for data analysis.
+
+                                                This would likely appear as a content gap because it needs targeted career planning material.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        viewerRecent.plusMinutes(20),
+                                        viewerRecent.plusMinutes(20),
+                                        List.of()
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                viewer,
+                bots.get("antidote"),
+                new SessionSeedSpec(
+                        "Viewer Gap - Grief and Loss",
+                        viewerRecent.plusMinutes(21),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "How do I handle grief after losing someone close when I cannot focus on normal life anymore?",
+                                        "Emotional Support",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        viewerRecent.plusMinutes(22),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                The current content helps with mindset and self-awareness, but grief support needs much more specific emotional and mental-health guidance.
+
+                                                This question sits outside the strongest coverage of the current summaries and is a strong content-gap candidate.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        viewerRecent.plusMinutes(23),
+                                        viewerRecent.plusMinutes(23),
+                                        List.of()
+                                )
+                        )
+                )
+        );
+
+        seedSessionIfMissing(
+                viewer,
+                bots.get("antidote"),
+                new SessionSeedSpec(
+                        "Viewer Gap - Social Anxiety at Work",
+                        viewerRecent.plusMinutes(24),
+                        List.of(
+                                new MessageSeedSpec(
+                                        MessageSender.USER,
+                                        "How do I deal with social anxiety during work meetings and stop shaking when I speak?",
+                                        "Emotional Support",
+                                        MessageIntent.CONTENT_QUESTION,
+                                        true,
+                                        MessageStatus.CLASSIFIED,
+                                        viewerRecent.plusMinutes(25),
+                                        null,
+                                        List.of()
+                                ),
+                                new MessageSeedSpec(
+                                        MessageSender.BOT,
+                                        """
+                                                Some ideas from mindset books may help with self-talk, but this question needs more focused guidance around anxiety, meetings, and real coping tools.
+
+                                                It is another strong content-gap signal because the current book set does not directly teach workplace social-anxiety support.
+                                                """,
+                                        null,
+                                        null,
+                                        null,
+                                        MessageStatus.DELIVERED,
+                                        viewerRecent.plusMinutes(26),
+                                        viewerRecent.plusMinutes(26),
+                                        List.of()
                                 )
                         )
                 )
