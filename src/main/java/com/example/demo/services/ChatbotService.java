@@ -20,6 +20,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,6 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Slf4j
 public class ChatbotService {
 
     @Autowired
@@ -68,8 +70,15 @@ public class ChatbotService {
             .status(ChatbotStatus.CONFIGURING)
             .createdAt(LocalDateTime.now())
             .build();
-        chatbotRepo.save(chatbot);
-        System.out.println("Created chatbot " + chatbot);
+        Chatbot savedChatbot = chatbotRepo.save(chatbot);
+        Chatbot createdChatbot = savedChatbot != null ? savedChatbot : chatbot;
+        log.info(
+            "Created chatbot chatbotId={} influencerId={} email={} status={}",
+            createdChatbot.getId(),
+            user.getId(),
+            user.getEmail(),
+            createdChatbot.getStatus()
+        );
     }
 
     public ResponseEntity<List<PublicChatbotResponseDTO>> getPublicChatbots() {
@@ -270,13 +279,21 @@ public class ChatbotService {
         }
 
         User influencer = chatbot.getInfluencer();
+        log.info(
+            "Admin chatbot deletion started chatbotId={} influencerId={} trainingSourceCount={}",
+            chatbot.getId(),
+            influencer != null ? influencer.getId() : null,
+            chatbot.getTrainingSources() != null ? chatbot.getTrainingSources().size() : 0
+        );
 
         videoService.deleteIndexedChunksForChatbot(chatbot);
 
-        analyticsReportRepo.deleteAll(analyticsReportRepo.findByChatbotId(id));
+        List<AnalyticsReport> analyticsReports = analyticsReportRepo.findByChatbotId(id);
+        analyticsReportRepo.deleteAll(analyticsReports);
         analyticsReportRepo.flush();
 
-        chatSessionRepo.deleteAll(chatSessionRepo.findByChatbotId(id));
+        List<ChatSession> chatSessions = chatSessionRepo.findByChatbotId(id);
+        chatSessionRepo.deleteAll(chatSessions);
         chatSessionRepo.flush();
 
         List<MessageClass> assignedMessageClasses =
@@ -297,14 +314,27 @@ public class ChatbotService {
         messageClassRepo.flush();
 
         if (influencer != null) {
-            influencerVerificationRepo.deleteAll(
-                influencerVerificationRepo.findAllByUser(influencer)
-            );
+            List<InfluencerVerification> influencerVerifications = influencerVerificationRepo.findAllByUser(influencer);
+            influencerVerificationRepo.deleteAll(influencerVerifications);
             influencer.setRole(Role.USER);
             userRepo.save(influencer);
+            log.info(
+                "Influencer demoted after chatbot deletion chatbotId={} influencerId={} deletedVerificationCount={}",
+                chatbot.getId(),
+                influencer.getId(),
+                influencerVerifications.size()
+            );
         }
 
         chatbotRepo.delete(chatbot);
+        log.info(
+            "Admin chatbot deletion completed chatbotId={} deletedAnalyticsReports={} deletedChatSessions={} detachedMessageClasses={} deletedCustomMessageClasses={}",
+            chatbot.getId(),
+            analyticsReports.size(),
+            chatSessions.size(),
+            assignedMessageClasses.size(),
+            customMessageClassesToDelete.size()
+        );
         return ResponseEntity.ok(
             "Chatbot and related data deleted successfully; influencer demoted to user"
         );
@@ -407,13 +437,43 @@ public class ChatbotService {
     public List<VideoResponseDTO> addTrainingSourceToChatbot(TrainingSourceRequestDTO sourceRequest, String token) {
         User user = jwtService.extractUser(token.substring(7));
         Chatbot chatbot = getChatbotByUser(user);
+        log.info(
+            "Chatbot training source request received chatbotId={} influencerId={} email={} sourceType={} sourceValue={} lastN={}",
+            chatbot.getId(),
+            user.getId(),
+            user.getEmail(),
+            sourceRequest.getSourceType(),
+            sourceRequest.getSourceValue(),
+            sourceRequest.getLast_n()
+        );
         if (sourceRequest.getSourceType() == SourceType.LAST_N){
-            return trainingSourceService.addTrainingSourceToChatbot(sourceRequest, chatbot);
+            List<VideoResponseDTO> response = trainingSourceService.addTrainingSourceToChatbot(sourceRequest, chatbot);
+            log.info(
+                "Last-N training source accepted chatbotId={} influencerId={} queuedVideoCount={}",
+                chatbot.getId(),
+                user.getId(),
+                response.size()
+            );
+            return response;
         }
 
         if (isThisSourceBelongsToVerifiedChannel(user, sourceRequest)) {
-            return trainingSourceService.addTrainingSourceToChatbot(sourceRequest, chatbot);
+            List<VideoResponseDTO> response = trainingSourceService.addTrainingSourceToChatbot(sourceRequest, chatbot);
+            log.info(
+                "Training source ownership verified chatbotId={} influencerId={} queuedVideoCount={}",
+                chatbot.getId(),
+                user.getId(),
+                response.size()
+            );
+            return response;
         } else {
+            log.warn(
+                "Training source rejected because it does not belong to verified channel chatbotId={} influencerId={} sourceType={} sourceValue={}",
+                chatbot.getId(),
+                user.getId(),
+                sourceRequest.getSourceType(),
+                sourceRequest.getSourceValue()
+            );
             throw new TrainingSourceException(
                 "NOT_YOUR_VIDEO",
                 "This video does not belong to your channel",

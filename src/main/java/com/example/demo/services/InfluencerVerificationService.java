@@ -21,8 +21,10 @@ import com.example.demo.repos.InfluencerVerificationRepo;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import jakarta.transaction.Transactional;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
+@Slf4j
 public class InfluencerVerificationService {
     @Autowired
     private JwtService jwtService;
@@ -37,10 +39,14 @@ public class InfluencerVerificationService {
 
     @Transactional
     public ResponseVerificationDTO requestVerification(String channelUrl, String token) {
-
-
-
+        long startedAt = System.nanoTime();
         User user = jwtService.extractUser(token);
+        log.info(
+                "Verification request started userId={} email={} channelUrl={}",
+                user.getId(),
+                user.getEmail(),
+                channelUrl
+        );
 
         // Check if user already has a pending or verified request
         Optional<InfluencerVerification> existingOpt =
@@ -51,6 +57,13 @@ public class InfluencerVerificationService {
 
         if (existingOpt.isPresent()) {
                 if (!existingOpt.get().getChannelUrl().equals(channelUrl)) {
+                        log.warn(
+                                "Verification request rejected due to different pending channel userId={} email={} requestedChannelUrl={} existingChannelUrl={}",
+                                user.getId(),
+                                user.getEmail(),
+                                channelUrl,
+                                existingOpt.get().getChannelUrl()
+                        );
                         throw new VerificationException(
                                 "You have already requested verification for different channel."
                         );
@@ -68,11 +81,23 @@ public class InfluencerVerificationService {
                 refreshAvatarUrl(existing);
 
                 influencerVerificationRepo.save(existing);
+                log.info(
+                        "Verification token refreshed userId={} email={} channelId={} durationMs={}",
+                        user.getId(),
+                        user.getEmail(),
+                        existing.getChannelId(),
+                        elapsedMs(startedAt)
+                );
 
                 return newToken;  // return new token to user
             }
 
             if (existing.getStatus() == VerificationStatus.VERIFIED) {
+                log.warn(
+                        "Verification request rejected because user is already verified userId={} email={}",
+                        user.getId(),
+                        user.getEmail()
+                );
                 throw new VerificationException(
                         "You are already verified."
                 );
@@ -95,6 +120,12 @@ public class InfluencerVerificationService {
 
         InfluencerVerification isFoundChannel = influencerVerificationRepo.findByChannelId(actualChannelId);
         if (isFoundChannel != null){
+            log.warn(
+                    "Verification request rejected because channel already exists channelId={} userId={} email={}",
+                    actualChannelId,
+                    user.getId(),
+                    user.getEmail()
+            );
             throw new VerificationException(
                     "This channel requested verification before."
             );
@@ -130,6 +161,15 @@ public class InfluencerVerificationService {
 
         influencerVerificationRepo.save(verification);
         verificationTokenAndExpiry.setMessage("Verification Requested Successfully!");
+        log.info(
+                "Verification request created userId={} email={} channelId={} handle={} subscriberCount={} durationMs={}",
+                user.getId(),
+                user.getEmail(),
+                actualChannelId,
+                handle,
+                subscriberCount,
+                elapsedMs(startedAt)
+        );
         return verificationTokenAndExpiry;
     }
 
@@ -166,8 +206,13 @@ public class InfluencerVerificationService {
 
     @Transactional
     public ResponseVerificationDTO confirmVerification(String token) {
-
+        long startedAt = System.nanoTime();
         User user = jwtService.extractUser(token);
+        log.info(
+                "Verification confirmation started userId={} email={}",
+                user.getId(),
+                user.getEmail()
+        );
 
 
         InfluencerVerification verification =
@@ -184,6 +229,13 @@ public class InfluencerVerificationService {
             verification.setTokenExpirationAt(newToken.getExpirationDateAt());
             verification.setRequestedAt(LocalDateTime.now());
             influencerVerificationRepo.save(verification);
+            log.info(
+                    "Verification token regenerated after expiration userId={} email={} channelId={} durationMs={}",
+                    user.getId(),
+                    user.getEmail(),
+                    verification.getChannelId(),
+                    elapsedMs(startedAt)
+            );
             return newToken;
         }
 
@@ -210,8 +262,19 @@ public class InfluencerVerificationService {
 
         user.setRole(Role.INFLUENCER);
         chatbotService.createChatbot(user);
+        log.info(
+                "Verification confirmed userId={} email={} channelId={} durationMs={}",
+                user.getId(),
+                user.getEmail(),
+                verification.getChannelId(),
+                elapsedMs(startedAt)
+        );
         return ResponseVerificationDTO.builder()
                 .message("Influencer Verification Confirmed")
                 .build();
+    }
+
+    private long elapsedMs(long startedAt) {
+        return (System.nanoTime() - startedAt) / 1_000_000;
     }
 }

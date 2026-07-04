@@ -4,6 +4,7 @@ import com.example.demo.entities.Video;
 import com.example.demo.entities.utils.SyncStatus;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 
 import org.springframework.http.ResponseEntity;
@@ -16,6 +17,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 @Component
+@Slf4j
 public class YoutubeClientService {
 
     @Value("${youtube.api.key}")
@@ -24,6 +26,7 @@ public class YoutubeClientService {
     private final RestTemplate restTemplate = new RestTemplate();
 
     public JsonNode getChannelData(String identifier) {
+        long startedAt = System.nanoTime();
 
         String url;
 
@@ -47,9 +50,22 @@ public class YoutubeClientService {
 
         try {
             ObjectMapper mapper = new ObjectMapper();
-            return mapper.readTree(response.getBody());
+            JsonNode root = mapper.readTree(response.getBody());
+            log.info(
+                    "YouTube channel lookup completed identifier={} itemCount={} durationMs={}",
+                    identifier,
+                    root.path("items").size(),
+                    elapsedMs(startedAt)
+            );
+            return root;
         } catch (Exception e) {
-            throw new RuntimeException("Failed to parse YouTube response");
+            log.error(
+                    "Failed to parse YouTube channel response identifier={} durationMs={}",
+                    identifier,
+                    elapsedMs(startedAt),
+                    e
+            );
+            throw new RuntimeException("Failed to parse YouTube response", e);
         }
     }
 
@@ -124,9 +140,10 @@ public class YoutubeClientService {
 
     public String getChannelIdFromPlaylistUrl(String playlistUrl) {
         String playlistId = extractPlaylistId(playlistUrl);
-        System.out.println("extracted playlist id: " + playlistId);
+        long startedAt = System.nanoTime();
 
         if (playlistId == null) {
+            log.warn("Could not extract playlist id from url={}", playlistUrl);
             return null;
         }
 
@@ -141,10 +158,21 @@ public class YoutubeClientService {
             JsonNode root = mapper.readTree(response.getBody());
             JsonNode items = root.path("items");
             if (items.isArray() && !items.isEmpty()) {
+                log.info(
+                        "YouTube playlist owner lookup completed playlistId={} durationMs={}",
+                        playlistId,
+                        elapsedMs(startedAt)
+                );
                 return items.get(0).path("snippet").path("channelId").asText();
             }
         } catch (Exception e) {
-            throw new RuntimeException("Failed to get playlist details from YouTube API");
+            log.error(
+                    "YouTube playlist owner lookup failed playlistId={} durationMs={}",
+                    playlistId,
+                    elapsedMs(startedAt),
+                    e
+            );
+            throw new RuntimeException("Failed to get playlist details from YouTube API", e);
         }
         return null;
     }
@@ -156,8 +184,9 @@ public class YoutubeClientService {
 
     public String getChannelIdFromVideoUrl(String videoUrl) {
         String videoId = extractVideoId(videoUrl);
-        System.out.println("extracted video id: " + videoId);
+        long startedAt = System.nanoTime();
         if (videoId == null) {
+            log.warn("Could not extract video id from url={}", videoUrl);
             return null;
         }
 
@@ -172,11 +201,21 @@ public class YoutubeClientService {
             JsonNode root = mapper.readTree(response.getBody());
             JsonNode items = root.path("items");
             if (items.isArray() && items.size() > 0) {
-                System.out.println("channel id: " + items.get(0).path("snippet").path("channelId").asText());
+                log.info(
+                        "YouTube video owner lookup completed videoId={} durationMs={}",
+                        videoId,
+                        elapsedMs(startedAt)
+                );
                 return items.get(0).path("snippet").path("channelId").asText();
             }
         } catch (Exception e) {
-            throw new RuntimeException("Failed to get video details from YouTube API");
+            log.error(
+                    "YouTube video owner lookup failed videoId={} durationMs={}",
+                    videoId,
+                    elapsedMs(startedAt),
+                    e
+            );
+            throw new RuntimeException("Failed to get video details from YouTube API", e);
         }
         return null;
     }
@@ -187,6 +226,7 @@ public class YoutubeClientService {
     }
 
     public List<Video> fetchVideoDetails(List<String> videoIds) {
+        long startedAt = System.nanoTime();
         List<Video> videos = new ArrayList<>();
         if (videoIds == null || videoIds.isEmpty()) return videos;
 
@@ -245,9 +285,21 @@ public class YoutubeClientService {
                     }
                 }
             } catch (Exception e) {
-                System.err.println("Failed to fetch video details for batch: " + e.getMessage());
+                log.error(
+                        "YouTube video details batch failed batchStart={} batchSize={} durationMs={}",
+                        i,
+                        batch.size(),
+                        elapsedMs(startedAt),
+                        e
+                );
             }
         }
+        log.info(
+                "YouTube video details fetch completed requestedVideoCount={} fetchedVideoCount={} durationMs={}",
+                videoIds.size(),
+                videos.size(),
+                elapsedMs(startedAt)
+        );
         return videos;
     }
 
@@ -257,6 +309,7 @@ public class YoutubeClientService {
     }
 
     public List<Video> getVideosFromPlaylist(String playlistId) {
+        long startedAt = System.nanoTime();
         List<String> videoIds = new ArrayList<>();
         String url = "https://www.googleapis.com/youtube/v3/playlistItems" +
                 "?part=contentDetails" +
@@ -275,12 +328,24 @@ public class YoutubeClientService {
                 }
             }
         } catch (Exception e) {
-            System.err.println("Failed to get videos from playlist API: " + e.getMessage());
+            log.error(
+                    "YouTube playlist videos lookup failed playlistId={} durationMs={}",
+                    playlistId,
+                    elapsedMs(startedAt),
+                    e
+            );
         }
+        log.info(
+                "YouTube playlist videos lookup completed playlistId={} videoCount={} durationMs={}",
+                playlistId,
+                videoIds.size(),
+                elapsedMs(startedAt)
+        );
         return fetchVideoDetails(videoIds);
     }
 
     public List<Video> getLatestVideosFromChannel(String channelId, int maxResults) {
+        long startedAt = System.nanoTime();
         List<String> videoIds = new ArrayList<>();
         if (maxResults <= 0) return new ArrayList<>();
 
@@ -305,12 +370,26 @@ public class YoutubeClientService {
                 }
             }
         } catch (Exception e) {
-            System.err.println("Failed to get latest videos from channel API: " + e.getMessage());
+            log.error(
+                    "YouTube latest videos lookup failed channelId={} requestedMaxResults={} durationMs={}",
+                    channelId,
+                    maxResults,
+                    elapsedMs(startedAt),
+                    e
+            );
         }
+        log.info(
+                "YouTube latest videos lookup completed channelId={} requestedMaxResults={} resolvedVideoCount={} durationMs={}",
+                channelId,
+                maxResults,
+                videoIds.size(),
+                elapsedMs(startedAt)
+        );
         return fetchVideoDetails(videoIds);
     }
 
     public List<Video> getAllVideosFromChannel(String channelId) {
+        long startedAt = System.nanoTime();
         List<String> videoIds = new ArrayList<>();
         String nextPageToken = "";
         ObjectMapper mapper = new ObjectMapper();
@@ -339,9 +418,23 @@ public class YoutubeClientService {
                 nextPageToken = root.path("nextPageToken").asText("");
             } while (!nextPageToken.isEmpty());
         } catch (Exception e) {
-            System.err.println("Failed to get all videos from channel using search API: " + e.getMessage());
+            log.error(
+                    "YouTube full channel video lookup failed channelId={} durationMs={}",
+                    channelId,
+                    elapsedMs(startedAt),
+                    e
+            );
         }
+        log.info(
+                "YouTube full channel video lookup completed channelId={} resolvedVideoCount={} durationMs={}",
+                channelId,
+                videoIds.size(),
+                elapsedMs(startedAt)
+        );
         return fetchVideoDetails(videoIds);
     }
 
+    private long elapsedMs(long startedAt) {
+        return (System.nanoTime() - startedAt) / 1_000_000;
+    }
 }

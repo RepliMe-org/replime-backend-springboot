@@ -1,15 +1,22 @@
 package com.example.demo.services;
 
-import com.example.demo.dtos.*;
+import com.example.demo.dtos.DeleteVideoRequestDTO;
+import com.example.demo.dtos.SyncStatusMessageDTO;
+import com.example.demo.dtos.TrainingSourceRequestDTO;
+import com.example.demo.dtos.VideoResponseDTO;
 import com.example.demo.dtos.internal.UpdateVideoStatusRequestDTO;
-import com.example.demo.entities.Chatbot;
-import com.example.demo.entities.Video;
-import com.example.demo.entities.utils.*;
-import com.example.demo.exceptions.ResourceNotFoundException;
-import com.example.demo.exceptions.TrainingSourceException;
 import com.example.demo.dtos.internal.VideoIndexRequestDTO;
+import com.example.demo.entities.Chatbot;
 import com.example.demo.entities.TrainingSource;
 import com.example.demo.entities.User;
+import com.example.demo.entities.Video;
+import com.example.demo.entities.utils.ChatbotStatus;
+import com.example.demo.entities.utils.FailedStage;
+import com.example.demo.entities.utils.SourceType;
+import com.example.demo.entities.utils.SyncStatus;
+import com.example.demo.entities.utils.VerificationStatus;
+import com.example.demo.exceptions.ResourceNotFoundException;
+import com.example.demo.exceptions.TrainingSourceException;
 import com.example.demo.repos.ChatbotRepo;
 import com.example.demo.repos.InfluencerVerificationRepo;
 import com.example.demo.repos.TrainingSourceRepository;
@@ -20,9 +27,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-
 import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.stereotype.Service;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -58,8 +64,9 @@ public class VideoService {
     public List<Video> fetchAndSaveVideosForTrainingSource(
             TrainingSourceRequestDTO sourceRequest,
             TrainingSource trainingSource,
-            Chatbot chatbot)
-    {
+            Chatbot chatbot
+    ) {
+        long startedAt = System.nanoTime();
         List<Video> videosToSave;
 
         if (sourceRequest.getSourceType() == SourceType.PLAYLIST) {
@@ -106,11 +113,31 @@ public class VideoService {
                 successfullySavedVideos.add(video);
             }
         }
+
+        log.info(
+                "Prepared videos for training source chatbotId={} trainingSourceId={} sourceType={} fetchedVideoCount={} savedVideoCount={} durationMs={}",
+                chatbot.getId(),
+                trainingSource.getId(),
+                sourceRequest.getSourceType(),
+                videosToSave.size(),
+                successfullySavedVideos.size(),
+                elapsedMs(startedAt)
+        );
         return successfullySavedVideos;
     }
 
     public void indexSavedVideos(List<Video> successfullySavedVideos, Chatbot chatbot) {
-        if (successfullySavedVideos.isEmpty()) return;
+        if (successfullySavedVideos.isEmpty()) {
+            return;
+        }
+
+        log.info(
+                "Dispatching video indexing chatbotId={} videoCount={} mode={}",
+                chatbot.getId(),
+                successfullySavedVideos.size(),
+                USE_DIRECT_INDEXING ? "direct-fastapi" : "rabbitmq"
+        );
+
         if (USE_DIRECT_INDEXING) {
             List<VideoIndexRequestDTO.VideoItem> videoItems = successfullySavedVideos.stream()
                     .map(video -> VideoIndexRequestDTO.VideoItem.builder()
@@ -125,42 +152,62 @@ public class VideoService {
                     .build();
 
             fastApiService.indexVideos(videoIndexRequestDTO);
-        }else{
+        } else {
             videoIndexPublisher.publishForIndexing(successfullySavedVideos);
         }
     }
 
     @Transactional
     public void deleteVideoFromChatbot(String youtubeVideoId, Chatbot chatbot) {
+        long startedAt = System.nanoTime();
         Video video = videoRepository.findByYoutubeVideoIdAndSyncStatusNot(youtubeVideoId, SyncStatus.DELETED)
                 .orElseThrow(() -> new ResourceNotFoundException("Video not found with id: " + youtubeVideoId));
 
         Chatbot videoChatbot = video.getTrainingSource().getChatbot();
         if (!videoChatbot.getId().equals(chatbot.getId())) {
-            throw new TrainingSourceException("FORBIDDEN", "This video does not belong to your chatbot",
-                    org.springframework.http.HttpStatus.FORBIDDEN);
+            throw new TrainingSourceException(
+                    "FORBIDDEN",
+                    "This video does not belong to your chatbot",
+                    HttpStatus.FORBIDDEN
+            );
         }
 
         DeleteVideoRequestDTO deleteVideoRequestDTO = buildDeleteVideoRequest(video);
 
         try {
-            Map<String, Object> response =
-                    fastApiService.deleteVideoChunks(deleteVideoRequestDTO);
-            System.out.println("FastAPI Deleted chunks: " + response.get("deleted_chunks"));
+            Map<String, Object> response = fastApiService.deleteVideoChunks(deleteVideoRequestDTO);
+            log.info(
+                    "Deleted indexed chunks for single video chatbotId={} youtubeVideoId={} deletedChunks={}",
+                    chatbot.getId(),
+                    youtubeVideoId,
+                    response.get("deleted_chunks")
+            );
         } catch (Exception e) {
-            throw new TrainingSourceException("AI_SERVICE_ERROR", "Failed to delete video chunks from AI service: " + e.getMessage(), org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR);
+            throw new TrainingSourceException(
+                    "AI_SERVICE_ERROR",
+                    "Failed to delete video chunks from AI service: " + e.getMessage(),
+                    HttpStatus.INTERNAL_SERVER_ERROR
+            );
         }
 
         video.setSyncStatus(SyncStatus.DELETED);
         videoRepository.save(video);
+        log.info(
+                "Video deleted from chatbot chatbotId={} youtubeVideoId={} durationMs={}",
+                chatbot.getId(),
+                youtubeVideoId,
+                elapsedMs(startedAt)
+        );
     }
 
     public void deleteIndexedChunksForChatbot(Chatbot chatbot) {
+        long startedAt = System.nanoTime();
         List<Video> videos = new ArrayList<>();
         for (TrainingSource trainingSource : chatbot.getTrainingSources()) {
             videos.addAll(videoRepository.findByTrainingSourceAndSyncStatusNot(trainingSource, SyncStatus.DELETED));
         }
 
+        int deletedRequestCount = 0;
         for (Video video : videos) {
             if (video.getYoutubeVideoId() == null) {
                 continue;
@@ -169,13 +216,30 @@ public class VideoService {
             DeleteVideoRequestDTO deleteVideoRequestDTO = buildDeleteVideoRequest(video);
 
             try {
-                Map<String, Object> response =
-                        fastApiService.deleteVideoChunks(deleteVideoRequestDTO);
-                System.out.println("FastAPI Deleted chunks: " + response.get("deleted_chunks"));
+                Map<String, Object> response = fastApiService.deleteVideoChunks(deleteVideoRequestDTO);
+                deletedRequestCount++;
+                log.info(
+                        "Deleted indexed chunks during chatbot cleanup chatbotId={} youtubeVideoId={} deletedChunks={}",
+                        chatbot.getId(),
+                        video.getYoutubeVideoId(),
+                        response.get("deleted_chunks")
+                );
             } catch (Exception e) {
-                throw new TrainingSourceException("AI_SERVICE_ERROR", "Failed to delete video chunks from AI service: " + e.getMessage(), org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR);
+                throw new TrainingSourceException(
+                        "AI_SERVICE_ERROR",
+                        "Failed to delete video chunks from AI service: " + e.getMessage(),
+                        HttpStatus.INTERNAL_SERVER_ERROR
+                );
             }
         }
+
+        log.info(
+                "Finished indexed chunk cleanup for chatbot chatbotId={} candidateVideoCount={} deleteRequestCount={} durationMs={}",
+                chatbot.getId(),
+                videos.size(),
+                deletedRequestCount,
+                elapsedMs(startedAt)
+        );
     }
 
     private DeleteVideoRequestDTO buildDeleteVideoRequest(Video video) {
@@ -195,8 +259,12 @@ public class VideoService {
         }
 
         if (video.getSyncStatus() == SyncStatus.PROCESSING ||
-            video.getSyncStatus() == SyncStatus.COMPLETED) {
-            throw new TrainingSourceException("INVALID_STATE", "Video is already " + video.getSyncStatus() + " — cannot retry", HttpStatus.BAD_REQUEST);
+                video.getSyncStatus() == SyncStatus.COMPLETED) {
+            throw new TrainingSourceException(
+                    "INVALID_STATE",
+                    "Video is already " + video.getSyncStatus() + " - cannot retry",
+                    HttpStatus.BAD_REQUEST
+            );
         }
 
         video.setRetryCount(0);
@@ -214,12 +282,19 @@ public class VideoService {
         }
 
         TrainingSource trainingSource = video.getTrainingSource();
-        if(trainingSource.getSyncStatus() != SyncStatus.PROCESSING){
+        if (trainingSource.getSyncStatus() != SyncStatus.PROCESSING) {
             trainingSource.setSyncStatus(SyncStatus.PROCESSING);
             trainingSourceRepository.save(trainingSource);
         }
 
         videoIndexPublisher.publishForIndexing(List.of(video));
+        log.info(
+                "Manual video retry queued chatbotId={} videoId={} youtubeVideoId={} syncStatus={}",
+                chatbot.getId(),
+                video.getId(),
+                video.getYoutubeVideoId(),
+                video.getSyncStatus()
+        );
 
         return mapToVideoResponseDTO(List.of(video)).get(0);
     }
@@ -242,23 +317,27 @@ public class VideoService {
     }
 
     public void updateVideoStatus(String youtubeVideoId, UpdateVideoStatusRequestDTO request) {
+        long startedAt = System.nanoTime();
         Video video = videoRepository.findByYoutubeVideoIdAndSyncStatusNot(youtubeVideoId, SyncStatus.DELETED)
                 .orElseThrow(() -> new ResourceNotFoundException("video not found with id: " + youtubeVideoId));
-        System.out.println(video);
+
+        log.info(
+                "Received video status update youtubeVideoId={} requestedStatus={} attemptsMade={} retryable={}",
+                youtubeVideoId,
+                request.getStatus(),
+                request.getAttemptsMade(),
+                request.getRetryable()
+        );
+
         try {
             SyncStatus newStatus = SyncStatus.valueOf(request.getStatus());
 
-            // ── NEW: populate failure tracking fields ────────────────────
             if (newStatus == SyncStatus.FAILED || newStatus == SyncStatus.DEAD) {
-
-                // Map the stage string to your enum safely
                 if (request.getFailedStage() != null) {
                     try {
-                        video.setFailedStage(
-                                FailedStage.valueOf(request.getFailedStage()));
+                        video.setFailedStage(FailedStage.valueOf(request.getFailedStage()));
                     } catch (IllegalArgumentException e) {
-                        log.warn("Unknown failedStage value: {}",
-                                request.getFailedStage());
+                        log.warn("Unknown failedStage value: {}", request.getFailedStage());
                     }
                 }
 
@@ -272,27 +351,27 @@ public class VideoService {
 
                 video.setLastRetryAt(OffsetDateTime.now());
 
-                // If FastAPI says non-retryable → force DEAD regardless of count
-                boolean isRetryable = request.getRetryable() == null
-                        || Boolean.TRUE.equals(request.getRetryable());
+                boolean isRetryable = request.getRetryable() == null || Boolean.TRUE.equals(request.getRetryable());
 
                 if (!isRetryable || !video.hasRetriesLeft()) {
-                    // Permanently dead — user must manually retry
                     newStatus = SyncStatus.DEAD;
-                    log.warn("Video {} permanently failed at stage {}. Reason: {}",
-                            youtubeVideoId, video.getFailedStage(),
-                            video.getFailureReason());
+                    log.warn(
+                            "Video {} permanently failed at stage {}. Reason: {}",
+                            youtubeVideoId,
+                            video.getFailedStage(),
+                            video.getFailureReason()
+                    );
                 } else {
-                    // Transient failure — RetryScheduler will pick it up
                     newStatus = SyncStatus.FAILED;
-                    log.warn("Video {} failed (attempt {}/{}). Will retry at {}",
-                            youtubeVideoId, video.getRetryCount(),
+                    log.warn(
+                            "Video {} failed (attempt {}/{}). Will retry at {}",
+                            youtubeVideoId,
+                            video.getRetryCount(),
                             video.getMaxRetries(),
-                            video.nextRetryEligibleAt());
+                            video.nextRetryEligibleAt()
+                    );
                 }
-
             } else if (newStatus == SyncStatus.COMPLETED) {
-                // Clear stale failure data on success
                 video.setFailureReason(null);
                 video.setFailedStage(null);
                 if (request.getDescription() != null) {
@@ -309,20 +388,32 @@ public class VideoService {
             videoRepository.save(video);
             sendVideoUpdateWebsocket(video);
             checkAndFinalizeTrainingSource(video);
-
+            log.info(
+                    "Video status update applied youtubeVideoId={} persistedStatus={} durationMs={}",
+                    youtubeVideoId,
+                    video.getSyncStatus(),
+                    elapsedMs(startedAt)
+            );
         } catch (IllegalArgumentException e) {
-            throw new TrainingSourceException("INVALID_STATUS",
-                    "Invalid sync status value: " + request.getStatus(), HttpStatus.BAD_REQUEST);
+            throw new TrainingSourceException(
+                    "INVALID_STATUS",
+                    "Invalid sync status value: " + request.getStatus(),
+                    HttpStatus.BAD_REQUEST
+            );
         }
     }
 
     private void sendVideoUpdateWebsocket(Video video) {
         TrainingSource trainingSource = video.getTrainingSource();
 
-        System.out.println("Sending to topic: /topic/chatbot/"
-                + trainingSource.getChatbot().getId() + "/sync-status");
+        log.debug(
+                "Sending websocket sync update chatbotId={} trainingSourceId={} videoId={} status={}",
+                trainingSource.getChatbot().getId(),
+                trainingSource.getId(),
+                video.getId(),
+                video.getSyncStatus()
+        );
 
-        // Send websocket notification for single video update
         SyncStatusMessageDTO videoUpdateMsg = SyncStatusMessageDTO.builder()
                 .type("VIDEO_UPDATE")
                 .sourceId(trainingSource.getId())
@@ -330,18 +421,19 @@ public class VideoService {
                 .status(video.getSyncStatus().name())
                 .errorMessage(isFailedVideo(video) ? video.getFailureReason() : null)
                 .build();
-        messagingTemplate.convertAndSend("/topic/chatbot/" +
-                trainingSource.getChatbot().getId() + "/sync-status", videoUpdateMsg);
-
-        System.out.println("Sync status updated successfully");
+        messagingTemplate.convertAndSend(
+                "/topic/chatbot/" + trainingSource.getChatbot().getId() + "/sync-status",
+                videoUpdateMsg
+        );
     }
 
     private void checkAndFinalizeTrainingSource(Video video) {
         TrainingSource trainingSource = video.getTrainingSource();
         boolean allFinished = true;
-        for (Video v : trainingSource.getVideos()) {
-            // If it's this video, use the new status
-            SyncStatus currentStatus = v.getId().equals(video.getId()) ? video.getSyncStatus() : v.getSyncStatus();
+        for (Video candidate : trainingSource.getVideos()) {
+            SyncStatus currentStatus = candidate.getId().equals(video.getId())
+                    ? video.getSyncStatus()
+                    : candidate.getSyncStatus();
             if (currentStatus == SyncStatus.PROCESSING) {
                 allFinished = false;
                 break;
@@ -354,24 +446,27 @@ public class VideoService {
             trainingSource.getChatbot().setStatus(ChatbotStatus.ACTIVE);
             trainingSource.getChatbot().setPublic(true);
             chatbotRepo.save(trainingSource.getChatbot());
-            // System out for notification (or real notification logic)
-            System.out.println("Notification: Ingestion finished for training source ID "
-                    + trainingSource.getId() + " of user " + trainingSource.getChatbot().getInfluencer().getUsername());
+            log.info(
+                    "Training source ingestion completed chatbotId={} trainingSourceId={} influencerUsername={}",
+                    trainingSource.getChatbot().getId(),
+                    trainingSource.getId(),
+                    trainingSource.getChatbot().getInfluencer().getUsername()
+            );
 
-            // Send websocket notification for entire source
             SyncStatusMessageDTO sourceUpdateMsg = SyncStatusMessageDTO.builder()
                     .type("SOURCE_COMPLETE")
                     .sourceId(trainingSource.getId())
                     .status(SyncStatus.COMPLETED.name())
                     .build();
-            messagingTemplate.convertAndSend("/topic/chatbot/" +
-                    trainingSource.getChatbot().getId() + "/sync-status", sourceUpdateMsg);
+            messagingTemplate.convertAndSend(
+                    "/topic/chatbot/" + trainingSource.getChatbot().getId() + "/sync-status",
+                    sourceUpdateMsg
+            );
         }
     }
 
     public List<Video> getChannelVideos(String channelId, TrainingSource trainingSource) {
-
-
+        long startedAt = System.nanoTime();
         List<Video> allVideos = youtubeClientService.getAllVideosFromChannel(channelId);
         List<Video> successfullySavedVideos = new ArrayList<>();
 
@@ -383,11 +478,20 @@ public class VideoService {
                 successfullySavedVideos.add(video);
             }
         }
+
+        log.info(
+                "Fetched channel videos for initial ingestion trainingSourceId={} channelId={} fetchedVideoCount={} savedVideoCount={} durationMs={}",
+                trainingSource.getId(),
+                channelId,
+                allVideos.size(),
+                successfullySavedVideos.size(),
+                elapsedMs(startedAt)
+        );
         return successfullySavedVideos;
     }
 
     public List<VideoResponseDTO> getAllVideosOfChatbot(Chatbot chatbot) {
-        List<TrainingSource> chatbotTrainingSources  = chatbot.getTrainingSources();
+        List<TrainingSource> chatbotTrainingSources = chatbot.getTrainingSources();
         List<Video> allVideosOfChatbot = new ArrayList<>();
         for (TrainingSource trainingSource : chatbotTrainingSources) {
             List<Video> videosOfSource = videoRepository.findByTrainingSourceAndSyncStatusNot(trainingSource, SyncStatus.DELETED);
@@ -400,5 +504,9 @@ public class VideoService {
         Video video = videoRepository.findByYoutubeVideoIdAndSyncStatusNot(videoId, SyncStatus.DELETED)
                 .orElseThrow(() -> new ResourceNotFoundException("Video not found with id: " + videoId));
         return video.getThumbnailUrl();
+    }
+
+    private long elapsedMs(long startedAt) {
+        return (System.nanoTime() - startedAt) / 1_000_000;
     }
 }

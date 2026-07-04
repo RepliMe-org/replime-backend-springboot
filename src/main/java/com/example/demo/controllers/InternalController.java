@@ -6,6 +6,7 @@ import com.example.demo.dtos.utils.MessageDto;
 import com.example.demo.services.ChatbotConfigService;
 import com.example.demo.services.MessageService;
 import com.example.demo.services.VideoService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -15,6 +16,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/internal")
+@Slf4j
 public class InternalController {
     @Autowired
     private VideoService videoService;
@@ -29,7 +31,12 @@ public class InternalController {
     @PatchMapping("/update-video-status/{videoId}")
     public ResponseEntity<String> updateVideoStatus(
             @PathVariable String videoId, @RequestBody UpdateVideoStatusRequestDTO request) {
-        System.out.println(" ingest video error: "+request.getFailureReason());
+        log.info(
+                "Internal video status callback received youtubeVideoId={} status={} failedStage={}",
+                videoId,
+                request.getStatus(),
+                request.getFailedStage()
+        );
         videoService.updateVideoStatus(videoId,request);
         return ResponseEntity.ok("Video status updated successfully");
     }
