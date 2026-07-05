@@ -1,109 +1,104 @@
 package com.example.demo.services;
 
+import com.example.demo.dtos.UserInfoResponseDTO;
+import com.example.demo.entities.Chatbot;
+import com.example.demo.entities.ChatbotConfig;
 import com.example.demo.entities.User;
+import com.example.demo.entities.utils.ChatSessionStatus;
 import com.example.demo.entities.utils.Role;
 import com.example.demo.exceptions.ResourceNotFoundException;
+import com.example.demo.repos.ChatSessionRepo;
 import com.example.demo.repos.UserRepo;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.Proxy;
+import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
+// Coverage criteria: service unit coverage for user list mapping and admin promotion,
+// verifying influencer chatbot enrichment, session counts, save side effects, and not-found failures.
 class UserServiceTest {
 
     @Test
-    void promoteToAdminUpdatesAndSavesUser() throws Exception {
-        UserService service = new UserService();
-        User user = User.builder()
-                .id(7L)
+    void getAllUsersMapsUsersWithSessionCountsAndInfluencerChatbotName() {
+        UserRepo userRepo = mock(UserRepo.class);
+        ChatbotService chatbotService = mock(ChatbotService.class);
+        ChatSessionRepo chatSessionRepo = mock(ChatSessionRepo.class);
+        UserService service = service(userRepo, chatbotService, chatSessionRepo);
+        User normalUser = User.builder()
+                .id(1L)
+                .email("user@example.com")
                 .role(Role.USER)
                 .build();
-        AtomicReference<User> savedUser = new AtomicReference<>();
-        injectRepo(service, createRepoProxy(Optional.of(user), savedUser));
+        User influencer = User.builder()
+                .id(2L)
+                .email("creator@example.com")
+                .role(Role.INFLUENCER)
+                .build();
+        Chatbot chatbot = Chatbot.builder()
+                .config(ChatbotConfig.builder().name("Creator Bot").build())
+                .build();
+        when(userRepo.findAll()).thenReturn(List.of(normalUser, influencer));
+        when(chatbotService.getChatbotByUser(influencer)).thenReturn(chatbot);
+        when(chatSessionRepo.countByUserIdAndStatusNot(1L, ChatSessionStatus.DELETED)).thenReturn(3L);
+        when(chatSessionRepo.countByUserIdAndStatusNot(2L, ChatSessionStatus.DELETED)).thenReturn(5L);
 
-        service.promoteToAdmin(7L);
+        List<UserInfoResponseDTO> users = service.getAllUsers();
 
-        assertEquals(Role.ADMIN, user.getRole());
-        assertSame(user, savedUser.get());
+        assertEquals(2, users.size());
+        assertEquals("user@example.com", users.get(0).getEmail());
+        assertEquals(Role.USER, users.get(0).getRole());
+        assertNull(users.get(0).getChatbotName());
+        assertEquals(3L, users.get(0).getConversationsCount());
+        assertEquals("creator@example.com", users.get(1).getEmail());
+        assertEquals(Role.INFLUENCER, users.get(1).getRole());
+        assertEquals("Creator Bot", users.get(1).getChatbotName());
+        assertEquals(5L, users.get(1).getConversationsCount());
     }
 
     @Test
-    void promoteToAdminThrowsWhenUserDoesNotExist() throws Exception {
-        UserService service = new UserService();
-        AtomicReference<User> savedUser = new AtomicReference<>();
-        injectRepo(service, createRepoProxy(Optional.empty(), savedUser));
+    void promoteToAdminUpdatesUserRoleAndSaves() {
+        UserRepo userRepo = mock(UserRepo.class);
+        UserService service = service(userRepo, mock(ChatbotService.class), mock(ChatSessionRepo.class));
+        User user = User.builder().email("user@example.com").role(Role.USER).build();
+        when(userRepo.findByEmail("user@example.com")).thenReturn(Optional.of(user));
+
+        service.promoteToAdmin("user@example.com");
+
+        assertEquals(Role.ADMIN, user.getRole());
+        verify(userRepo).save(user);
+    }
+
+    @Test
+    void promoteToAdminThrowsWhenUserDoesNotExist() {
+        UserRepo userRepo = mock(UserRepo.class);
+        UserService service = service(userRepo, mock(ChatbotService.class), mock(ChatSessionRepo.class));
+        when(userRepo.findByEmail("missing@example.com")).thenReturn(Optional.empty());
 
         ResourceNotFoundException exception = assertThrows(
                 ResourceNotFoundException.class,
-                () -> service.promoteToAdmin(99L));
+                () -> service.promoteToAdmin("missing@example.com"));
 
-        assertEquals("User not found with id: 99", exception.getMessage());
-        assertNull(savedUser.get());
+        assertEquals("User not found with email: missing@example.com", exception.getMessage());
     }
 
-    private static void injectRepo(UserService service, UserRepo repo) throws Exception {
-        Field repoField = UserService.class.getDeclaredField("userRepo");
-        repoField.setAccessible(true);
-        repoField.set(service, repo);
-    }
-
-    private static UserRepo createRepoProxy(
-            Optional<User> user,
-            AtomicReference<User> savedUser
+    private static UserService service(
+            UserRepo userRepo,
+            ChatbotService chatbotService,
+            ChatSessionRepo chatSessionRepo
     ) {
-        return (UserRepo) Proxy.newProxyInstance(
-                UserRepo.class.getClassLoader(),
-                new Class[]{UserRepo.class},
-                (proxy, method, args) -> switch (method.getName()) {
-                    case "findById" -> user;
-                    case "save" -> {
-                        User value = (User) args[0];
-                        savedUser.set(value);
-                        yield value;
-                    }
-                    case "equals" -> proxy == args[0];
-                    case "hashCode" -> System.identityHashCode(proxy);
-                    case "toString" -> "UserRepoProxy";
-                    default -> defaultValue(method.getReturnType());
-                }
-        );
-    }
-
-    private static Object defaultValue(Class<?> returnType) {
-        if (!returnType.isPrimitive()) {
-            return null;
-        }
-        if (returnType == boolean.class) {
-            return false;
-        }
-        if (returnType == char.class) {
-            return '\0';
-        }
-        if (returnType == byte.class) {
-            return (byte) 0;
-        }
-        if (returnType == short.class) {
-            return (short) 0;
-        }
-        if (returnType == int.class) {
-            return 0;
-        }
-        if (returnType == long.class) {
-            return 0L;
-        }
-        if (returnType == float.class) {
-            return 0F;
-        }
-        if (returnType == double.class) {
-            return 0D;
-        }
-        return null;
+        UserService service = new UserService();
+        ReflectionTestUtils.setField(service, "userRepo", userRepo);
+        ReflectionTestUtils.setField(service, "chatbotService", chatbotService);
+        ReflectionTestUtils.setField(service, "chatSessionRepo", chatSessionRepo);
+        return service;
     }
 }
